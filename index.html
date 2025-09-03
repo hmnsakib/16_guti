@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Guti Game — HD v2</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root { --path:#006400; }
+  html, body { height:100%; margin:0; }
+  body { font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif; background:#e5e7eb; overflow:hidden; }
+
+  /* 1920x1080 canvas, 3 bands: 140 / 800 / 140 */
+  .hd { width:1920px; height:1080px; margin:0 auto; display:grid; grid-template-rows: 140px 800px 140px; }
+
+  .top, .bottom { display:flex; align-items:center; justify-content:center; }
+  .turn { border:2px solid #374151; background:#fff; padding:.6rem 1.2rem; border-radius:.5rem; font-weight:600; }
+  .turn.active { background:#10b981; color:#fff; }
+
+  /* Middle band: left spacer 460, board center, right spacer 460 */
+  .mid { display:grid; grid-template-columns: 460px 1fr 460px; align-items:center; height:800px; }
+
+  /* Score area */
+  .score-wrap { width:160px; }
+  .counter { display:inline-block; background:#10b981; color:#fff; font-size:16px; padding:.25rem .5rem; border-radius:.5rem; margin-bottom:.5rem; font-weight:700; }
+  .score { display:grid; grid-template-columns: repeat(2, 100px); grid-auto-rows: 100px; gap:20px; }
+  .slot { width:100px; height:100px; background:#ffffff; border:2px solid #374151; border-radius:.5rem; display:flex; align-items:center; justify-content:center; overflow:hidden; }
+
+  /* Center board stage: 400x800 (100x100 steps) */
+  .center { display:flex; align-items:center; justify-content:center; }
+  .stage { position:relative; width:400px; height:800px; }
+  .board line { stroke: var(--path); stroke-width: 6; stroke-linecap: round; }
+  .label { fill:#111827; font-size:16px; }
+
+  .pieces { position:absolute; inset:0; pointer-events:none; z-index:10; }
+  .piece { width:72px; height:72px; position:absolute; transform:translate(-50%, -50%); transition: transform .5s ease; pointer-events:auto; cursor:pointer; user-select:none; }
+  .piece.spin { animation: spin 1s linear infinite; }
+  .piece:active { transform: translate(-50%,-50%) scale(0.98); }
+  @keyframes spin { from{ transform: translate(-50%,-50%) rotate(0deg) } to{ transform: translate(-50%,-50%) rotate(360deg) } }
+
+  /* Clickable node helpers */
+  .click-helper { fill: transparent; cursor: pointer; pointer-events:auto; }
+  /* Prevent SVG paths from blocking clicks */
+  #paths { pointer-events: none; }
+
+  .overlay { position:fixed; inset:0; background: rgba(17,24,39,.6); display:none; align-items:center; justify-content:center; z-index:50; }
+  .overlay.show { display:flex; }
+  .modal { background:#fff; border:2px solid #374151; border-radius:.75rem; padding: 1.25rem 1.5rem; width: 420px; text-align:center; }
+  .btn { background:#10b981; color:#fff; font-weight:700; padding:.6rem 1rem; border-radius:.5rem; }
+  .btn.gray { background:#6b7280; }
+</style>
+</head>
+<body>
+  <div class="hd">
+    <!-- Top: Computer -->
+    <div class="top"><div id="turnTop" class="turn active">Computer</div></div>
+
+    <!-- Middle: Left gap+score | Board | Right gap+score -->
+    <div class="mid">
+      <div class="flex items-center justify-center">
+        <div class="score-wrap">
+          <div class="counter">Taken: <span id="scoreComputer">0</span></div>
+          <div id="boxComputer" class="score"></div>
+        </div>
+      </div>
+
+      <div class="center">
+        <div class="stage">
+          <svg id="board" class="board" width="400" height="800" viewBox="0 0 400 800">
+            <g id="rowLabels" class="label"></g>
+            <g id="colLabels" class="label"></g>
+            <g id="paths"></g>
+            <g id="clickTargets"></g>
+          </svg>
+          <div id="pieces" class="pieces"></div>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-center">
+        <div class="score-wrap">
+          <div class="counter">Taken: <span id="scorePlayer">0</span></div>
+          <div id="boxPlayer" class="score"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom: Player 1 -->
+    <div class="bottom"><div id="turnBottom" class="turn">Player 1</div></div>
+
+    <!-- Overlay -->
+    <div id="overlay" class="overlay">
+      <div class="modal">
+        <div id="winnerText" class="text-2xl font-bold text-gray-900 mb-4">Player 1 Wins!</div>
+        <div class="space-x-2">
+          <button id="restartBtn" class="btn">Restart Game</button>
+          <button id="closeOverlayBtn" class="btn gray">Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="./adjacency.js"></script>
+  <script src="./js/config.js" type="module"></script>
+  <script src="./js/graph.js" type="module"></script>
+  <script src="./js/state.js" type="module"></script>
+  <script src="./js/rules.js" type="module"></script>
+  <script src="./js/render.js" type="module"></script>
+  <script src="./js/ui.js" type="module"></script>
+  <script src="./js/ai.js" type="module"></script>
+  <script src="./js/main.js" type="module"></script>
+</body>
+</html>
